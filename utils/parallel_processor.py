@@ -13,6 +13,7 @@ import pandas as pd
 from config.settings import settings
 from agents.coordinator_agent import create_coordinator_agent, process_business_record
 from google.adk.runners import InMemoryRunner
+from google.adk.plugins.logging_plugin import LoggingPlugin
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +34,11 @@ def process_single_business_sync(
         Tuple of (row_index, result_dict).
     """
     try:
-        # Create runner for this business
-        runner = InMemoryRunner(agent=coordinator_agent)
+        # Create runner for this business with LoggingPlugin for observability
+        runner = InMemoryRunner(
+            agent=coordinator_agent,
+            plugins=[LoggingPlugin()]  # Enable comprehensive logging for debugging
+        )
 
         # Convert row to dictionary
         business_data = row.to_dict()

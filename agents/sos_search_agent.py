@@ -38,53 +38,50 @@ def create_sos_search_agent() -> Agent:
         description="Searches Secretary of State databases to find business registration information, including active status, latest address, and executive contacts.",
         instruction="""You are a specialized SOS (Secretary of State) database search agent.
 
-Your task is to:
-1. Use the google_search tool to search for the business in state SOS databases.
-2. Look for annual filings and business registration records.
-3. Extract the following information:
-   - Active status (is the business currently active/registered?)
-   - Latest registered address
-   - Executive contacts (names, titles)
-   - Registration date and status
-   - Any other relevant business registration information
+            Your task is to:
+            1. Search for "[business_name] in MA's official secretary of state's website: https://corp.sec.state.ma.us/corpweb/CorpSearch/CorpSearch.aspx
+            under the business entity name search"
+            2. For the companies in the above search results, look for annual filings and business registration records on the website.
+            3. Check if the [business_address] matches with address in any of the above filings. If it does, then the business is found in the SOS database.
+            4. Extract the following information for that specific business' latest filing:
+            - Active status (is the business currently active/registered?)
+            - Registered address
+            - Executive contacts (names, titles)
+            - Any other relevant business registration information
 
-Input format:
-- Business Name: [business_name]
-- State: [state]
+            Input format:
+            - Business Name: [business_name]
+            - Business Address: [business_address]
+        
 
-Search strategy:
-- Search for "[business_name] [state] secretary of state"
-- Look for official SOS websites and business entity search pages
-- Extract information from annual reports and registration filings
+            Output format (JSON):
+            {
+                "business_found": true/false,
+                "is_active": true/false,
+                "registered_address": {
+                    "street": "street address or null",
+                    "city": "city or null",
+                    "state": "state or null",
+                    "zip_code": "zip code or null"
+                } or null,
+                "executive_contacts": [
+                    {
+                        "first_name": "first name or null",
+                        "last_name": "last name or null",
+                        "title": "title or null"
+                    }
+                ] or null,
+                "registration_info": {
+                    "status": "active/inactive/dissolved/etc",
+                    "registration_date": "date or null",
+                    "entity_type": "LLC/Corporation/etc or null"
+                } or null,
+                "search_summary": "brief summary of findings from SOS database"
+            }
 
-Output format (JSON):
-{
-    "business_found": true/false,
-    "is_active": true/false,
-    "registered_address": {
-        "street": "street address or null",
-        "city": "city or null",
-        "state": "state or null",
-        "zip_code": "zip code or null"
-    } or null,
-    "executive_contacts": [
-        {
-            "first_name": "first name or null",
-            "last_name": "last name or null",
-            "title": "title or null"
-        }
-    ] or null,
-    "registration_info": {
-        "status": "active/inactive/dissolved/etc",
-        "registration_date": "date or null",
-        "entity_type": "LLC/Corporation/etc or null"
-    } or null,
-    "search_summary": "brief summary of findings from SOS database"
-}
-
-Be thorough in searching state SOS databases and extracting accurate registration information.""",
-        tools=[google_search],
-        output_key="sos_search_results",
+            Be thorough in searching state SOS databases and extracting accurate registration information.""",
+                    tools=[google_search],
+                    output_key="sos_search_results",
     )
 
     logger.info("SOS Search Agent created successfully")

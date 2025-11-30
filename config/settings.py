@@ -6,10 +6,14 @@ for the application.
 
 import os
 from typing import Optional
+from pathlib import Path
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
-load_dotenv()
+# Load environment variables from .env file in project root
+# This ensures .env is found regardless of where the script is run from
+project_root = Path(__file__).parent.parent
+env_path = project_root / '.env'
+load_dotenv(dotenv_path=env_path)
 
 
 class Settings:

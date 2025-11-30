@@ -87,28 +87,29 @@ WORKFLOW:
         - Extract website URL from Google search results
         - Call WebsiteSearchAgent with the website URL to validate executive info and phone
      c. If address is NOT accurate:
-        - Call SOSSearchAgent with business name and state
+        - Call SOSSearchAgent with business name
         - If business found in SOS:
           - Loop back to step 1 (call GoogleSearchAgent again with updated info)
         - If business NOT found in SOS:
           - End workflow
    - If business is NOT found online OR NOT active:
-     a. Call SOSSearchAgent with business name and state
+     a. Call SOSSearchAgent with business name
      b. If business found in SOS:
         - Loop back to step 1 (call GoogleSearchAgent again with updated info)
      c. If business NOT found in SOS:
         - End workflow
 
 INPUT FORMAT:
-Business Name: {business_name}
-Street Address: {street_address}
-City: {city}
-State: {state}
-Zip Code: {zip_code}
-Telephone: {telephone_number}
-Executive First Name: {executive_first_name}
-Executive Last Name: {executive_last_name}
-Executive Title: {executive_title}
+The user will provide business data in the following format:
+Business Name: [provided in user input]
+Street Address: [provided in user input]
+City: [provided in user input]
+State: [provided in user input]
+Zip Code: [provided in user input]
+Telephone: [provided in user input]
+Executive First Name: [provided in user input]
+Executive Last Name: [provided in user input]
+Executive Title: [provided in user input]
 
 OUTPUT FORMAT (JSON):
 {
@@ -160,7 +161,9 @@ async def process_business_record(
     Returns:
         Dictionary containing validation results and updates.
     """
-    logger.info(f"Processing business: {business_data.get('BUSINESS_NAME', 'Unknown')}")
+    business_name = business_data.get('BUSINESS_NAME', 'Unknown')
+    logger.info(f"Processing business: {business_name}")
+    logger.debug(f"Business data keys: {list(business_data.keys())}")
 
     try:
         # Format input for the coordinator agent
@@ -178,34 +181,53 @@ Executive Title: {business_data.get('EXECUTIVE_TITLE', 'N/A')}
 
 Follow the workflow logic exactly and provide updates in JSON format."""
 
+        logger.debug(f"Input prompt length: {len(input_prompt)} characters")
+        logger.debug(f"Input prompt preview: {input_prompt[:200]}...")
+
         # Run the coordinator agent
+        logger.debug("Calling runner.run_debug()...")
         response = await runner.run_debug(input_prompt)
 
         # Extract response text
         response_text = ""
         if hasattr(response, 'messages') and response.messages:
-            for message in response.messages:
+            logger.debug(f"Response has {len(response.messages)} messages")
+            for i, message in enumerate(response.messages):
                 if hasattr(message, 'content') and message.content:
-                    response_text += str(message.content)
+                    content_str = str(message.content)
+                    response_text += content_str
+                    logger.debug(f"Message {i} content length: {len(content_str)}")
+                    logger.debug(f"Message {i} preview: {content_str[:200]}...")
+        else:
+            logger.warning("Response has no messages attribute or empty messages")
+
+        logger.debug(f"Total response text length: {len(response_text)}")
 
         # Parse the response
+        logger.debug("Parsing agent response...")
         results = parse_agent_response(response_text)
+        logger.debug(f"Parsed results keys: {list(results.keys()) if isinstance(results, dict) else 'Not a dict'}")
 
         # Ensure status is set
         if "status" not in results:
             results["status"] = "completed"
+            logger.debug("Set default status to 'completed'")
 
-        logger.info(f"Validation completed for: {business_data.get('BUSINESS_NAME', 'Unknown')}")
+        logger.info(f"Validation completed for: {business_name}")
+        logger.debug(f"Final results status: {results.get('status')}")
         return results
 
     except Exception as e:
+        error_msg = str(e)
         logger.error(
-            f"Error processing business {business_data.get('BUSINESS_NAME', 'Unknown')}: {str(e)}"
+            f"Error processing business {business_name}: {error_msg}",
+            exc_info=True  # Include full traceback
         )
+        logger.debug(f"Error type: {type(e).__name__}")
         return {
             "status": "error",
-            "error_message": str(e),
+            "error_message": error_msg,
             "updates": {},
-            "validation_summary": f"Error during validation: {str(e)}",
+            "validation_summary": f"Error during validation: {error_msg}",
         }
 

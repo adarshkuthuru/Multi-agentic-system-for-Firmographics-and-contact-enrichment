@@ -87,13 +87,13 @@ WORKFLOW:
         - Extract website URL from Google search results
         - Call WebsiteSearchAgent with the website URL to validate executive info and phone
      c. If address is NOT accurate:
-        - Call SOSSearchAgent with business name
+        - Call SOSSearchAgent with business name and full address (street, city, state, zip)
         - If business found in SOS:
           - Loop back to step 1 (call GoogleSearchAgent again with updated info)
         - If business NOT found in SOS:
           - End workflow
    - If business is NOT found online OR NOT active:
-     a. Call SOSSearchAgent with business name
+     a. Call SOSSearchAgent with business name and full address (street, city, state, zip)
      b. If business found in SOS:
         - Loop back to step 1 (call GoogleSearchAgent again with updated info)
      c. If business NOT found in SOS:

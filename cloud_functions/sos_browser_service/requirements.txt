@@ -1,0 +1,6 @@
+functions-framework==3.5.0
+playwright==1.40.0
+pymupdf==1.23.0
+jaro-winkler==2.0.1
+requests==2.31.0
+
